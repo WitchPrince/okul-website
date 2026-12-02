@@ -1,13 +1,13 @@
-# Kampüs Etkinlikleri API — Sprint 9
+# Kampüs Etkinlikleri API — Sprint 10
 
 **Öğrenci:** Işıkhan IŞIK  
 **Öğrenci numarası:** 2416501044
 
-Node.js + Express API'si, etkinlikleri Mongoose üzerinden MongoDB'de saklar. Frontend ve Vercel ayarları değişmedi; frontend henüz API'ye bağlı değildir. Gerçek kimlik doğrulama yoktur.
+Node.js + Express API'si MongoDB/Mongoose, bcryptjs ve JWT kullanır. Okuma herkese açıktır; etkinlik oluşturmak giriş, güncellemek ve silmek sahiplik gerektirir. Frontend ve Vercel ayarları değişmedi; frontend henüz bu API'ye bağlı değildir.
 
 ## Kurulum
 
-Node.js 22 veya daha yeni bir sürüm ve erişilebilir bir MongoDB veritabanı gerekir. Repo kökünden:
+Node.js 22 veya üstü ve erişilebilir MongoDB gerekir. Repo kökünden:
 
 ```bash
 cd backend
@@ -15,113 +15,126 @@ npm install
 cp .env.example .env
 ```
 
-`.env` zaten varsa üzerine kopyalamayın. Dosyadaki `MONGODB_URI` değerini kendi geliştirme veritabanınıza göre ayarlayın, ardından:
+`.env` zaten varsa üzerine kopyalamayın. `MONGODB_URI` değerini kendi geliştirme veritabanınıza göre ayarlayın. Rastgele bir JWT secret üretin:
+
+```bash
+node --input-type=module -e 'import { randomBytes } from "node:crypto"; console.log(randomBytes(48).toString("hex"))'
+```
+
+Çıktıyı yalnızca yerel `.env` dosyasındaki `JWT_SECRET` değerine yazın; paylaşmayın veya Git'e eklemeyin.
+
+```env
+PORT=3000
+MONGODB_URI=mongodb://127.0.0.1:27017/kampus
+JWT_SECRET=
+JWT_EXPIRES_IN=1h
+```
+
+Örnekte secret bilerek boştur; kendi rastgele değerinizi yazmadan sunucu başlamaz. Kodda yedek secret yoktur. `JWT_EXPIRES_IN` verilmezse token ömrü `1h`, `PORT` verilmezse port 3000 olur. Ortam değişkenleri dışarıdan da verilebilir.
+
+Yalnızca sıfırlanabilir geliştirme/test veritabanında:
 
 ```bash
 npm run seed
 npm run dev
 ```
 
-**Seed, bağlı veritabanındaki bütün etkinlikleri silip altı örnek kayıt ekler. Yalnızca geliştirme/test veritabanında çalıştırın.** Her çalıştırma yeni `_id` değerleri üretir. Seed sunucu başlangıcında otomatik çalışmaz.
+**Seed bütün etkinlikleri VE kullanıcıları siler.** Hash'lenmiş rastgele parolası olan bir seed kullanıcısı ve ona ait altı örnek etkinlik ekler. Parola paylaşılmaz; testler için `/auth/register` ile kendi kullanıcınızı oluşturun. Seed sunucu başlangıcında otomatik çalışmaz; her çalıştırmada kimlikler değişir.
 
-Sprint 8 kayıtlarının tarihleri metin olarak saklanıyordu; model değişikliği mevcut verileri kendiliğinden dönüştürmez. Bu kayıtları korumanız gerekiyorsa seed çalıştırmadan önce yedekleyip ayrıca dönüştürün. Yeni seed verisinde iki geçmiş tarih ve Aralık 2026 tarihli dört etkinlik bulunur.
+Sprint 9 kayıtlarına otomatik `owner` atanmaz. Mevcut kayıtları koruyacaksanız seed yerine yedekli ve ayrıca planlanmış bir sahiplik dönüşümü gerekir. Sahipsiz eski kayıtlara yazma izni verilmez. Sprint 8'in metin tarihleri de otomatik Date'e dönüşmez.
 
-`dev` dosya değişikliklerini izler; izleme olmadan `npm start` kullanılabilir. Komutları `backend/` içinde çalıştırın. Sunucu ancak MongoDB bağlantısı kurulunca portu dinler.
+`npm run dev` dosyaları izler; izleme olmadan `npm start` kullanılabilir. MongoDB bağlantısı ve kullanıcı email indeksi hazır olduktan sonra sunucu dinlemeye başlar. `/` tanımlı değildir; JSON 404 normaldir.
 
-API adresi `http://localhost:3000` olur. `/health` ve `/events` JSON döndürür; `/` tanımlı olmadığından 404 verir. Görsel site için frontend ayrıca başlatılmalıdır.
+### Atlas bağlantısı
 
-## Ortam değişkenleri
+Atlas'ta cluster aktif olmalı; Database Access kullanıcısı ve Network Access altında mevcut IP izni bulunmalıdır. Ağ/IP değişirse izni güncelleyin. Paroladaki özel karakterleri bağlantı adresinde URL biçiminde kodlayın. Gerçek bağlantı adresi yalnızca `.env` içinde tutulur. TLS veya sunucu seçimi hatasında önce IP izni, cluster durumu ve VPN/ağ erişimini kontrol edin.
 
-```env
-PORT=3000
-MONGODB_URI=mongodb://127.0.0.1:27017/kampus
+## Auth sözleşmesi
+
+Her hata `{ "error": { "message": "..." } }` biçimindedir. Hiçbir yanıtta `passwordHash` bulunmaz.
+
+### POST /auth/register
+
+```json
+{
+  "name": "Ayşe",
+  "email": "ayse@example.com",
+  "password": "<kendi-test-parolanız>"
+}
 ```
 
-Örnek adres yerel MongoDB içindir; Atlas kullanıyorsanız gerçek bağlantı adresini yalnızca `.env` dosyanıza yazın. `MONGODB_URI` zorunludur; `PORT` verilmezse 3000 kullanılır. Dışarıdan verilen ortam değişkenleri de desteklenir; değerlendirme farklı bir test veritabanı verebilir.
+201 yanıtı: `{ "_id": "...", "name": "Ayşe", "email": "ayse@example.com" }`.
 
-`.env` ve `node_modules/` Git dışında tutulur. Gerçek Atlas adresini veya şifreyi koda, README'ye, `.env.example` dosyasına, Postman koleksiyonuna ya da ekran görüntülerine koymayın. Bağlantı logunda yalnızca host ve veritabanı adı bulunur. Şifre yanlışlıkla commit edildiyse dosyadan silmek yeterli değildir; Atlas'tan şifreyi değiştirin.
+- Eksik/boş alan veya yanlış alan türü → 400.
+- Parola en az 6 karakter olmalıdır. bcrypt'in kesme sınırı nedeniyle 72 UTF-8 baytını aşan parolalar reddedilir; parola trim edilmez.
+- Email trim edilir ve küçük harfe çevrilir.
+- Aynı email, eşzamanlı kayıt denemelerinde de → 409.
+- Parola bcrypt maliyeti 10 ile hash olarak saklanır.
 
-## Atlas hazırlığı
+### POST /auth/login
 
-1. Atlas'ta ücretsiz bir cluster oluşturun ve hazır olmasını bekleyin.
-2. **Database Access** bölümünden yalnızca bu proje için bir veritabanı kullanıcısı oluşturun. Bu kullanıcı Atlas hesabınızdan ayrıdır.
-3. **Network Access** bölümünde kendi IP adresinize izin verin. IP değiştiğinde bu kaydı güncelleyin.
-4. Cluster altında **Connect → Drivers → Node.js** yolundan bağlantı adresini alın.
-5. Şifre yer tutucusunu kendi şifrenizle değiştirin; özel karakterleri URL biçiminde kodlayın. Adreste veritabanı adını `kampus` olarak, varsa `?` ile başlayan seçeneklerden önce belirtin.
-6. Adresi `backend/.env` içinde `MONGODB_URI` değeri olarak saklayın. Gerçek adresi paylaşmayın.
+Gövde: `{ "email": "ayse@example.com", "password": "<kendi-test-parolanız>" }`.
 
-Bağlantı kurulamazsa cluster durumunu, kullanıcı bilgilerini ve izin verilen IP adresini kontrol edin. Okul ağı erişimi engelliyorsa farklı bir ağ deneyin. Tüm IP'lere erişim açmak yerine mümkün olduğunda kendi IP'nizi kullanın.
+200 yanıtı:
 
-## Dosyalar
+```json
+{
+  "token": "<JWT>",
+  "user": { "_id": "...", "name": "Ayşe", "email": "ayse@example.com" }
+}
+```
+
+Olmayan email ve yanlış parola aynı 401 yanıtını verir: `Invalid email or password`. JWT, HS256 ile imzalanır; kullanıcı kimliği `sub` içinde, süre `exp` içindedir. Payload parola veya hash içermez.
+
+### GET /auth/me
+
+İstek başlığı:
 
 ```text
-backend/
-  src/
-    app.js
-    server.js
-    seed.js
-    config/database.js
-    models/event-model.js
-    routes/event-routes.js
-    controllers/event-controller.js
-    data/seed-events.js
-    utils/date.js
-  requests/kampus-api.json
-  requests/run-results.json
-  test/date.test.js
-  .env.example
-  .gitignore
-  package.json
-  package-lock.json
-  README.md
+Authorization: Bearer <JWT>
 ```
 
-`app.js` middleware ve route'ları bağlar. `server.js` veritabanı bağlantısını bekleyip sunucuyu başlatır. Controller, `Event` modeliyle sorgu yapar; bellek içi etkinlik dizisi kullanmaz. `seed.js` örnek veriyi yükleyip bağlantıyı kapatır.
+200 ile `_id`, `name`, `email` döndürür. Token yoksa, bozuksa, Bearer öneki yoksa, farklı secret ile imzalanmışsa veya süresi dolmuşsa → 401. Kullanıcı silinmişse `/me` yine 401 verir. Token `decode` ile değil `verify` ile denetlenir.
 
-## REST sözleşmesi
+## Etkinlik sözleşmesi
 
-| Method | Endpoint | Amaç | Başarılı | Hata |
-|---|---|---|---|---|
-| GET | `/health` | Sunucu durumu | 200 | — |
-| GET | `/events` | Tarihe göre artan etkinlik listesi | 200 | 400, 500 |
-| GET | `/events?search=...&category=...` | Başlık araması ve kategori filtresi | 200 | 400, 500 |
-| GET | `/events/upcoming` | Bugün ve sonrası; tarih ve saat sıralı | 200 | 500 |
-| GET | `/events/:id` | MongoDB kimliğiyle detay | 200 | 404, 500 |
-| POST | `/events` | Etkinlik oluştur | 201 | 400, 500 |
-| PATCH | `/events/:id` | Çalışıyor; kısmi güncelleme | 200 | 400, 404, 500 |
-| DELETE | `/events/:id` | Çalışıyor; silme | 204, boş gövde | 404, 500 |
+| Method | Endpoint | Erişim | Başarılı |
+|---|---|---|---|
+| GET | `/health` | Herkes | 200 |
+| GET | `/events` | Herkes | 200 |
+| GET | `/events?search=...&category=...` | Herkes | 200 |
+| GET | `/events/upcoming` | Herkes | 200 |
+| GET | `/events/:id` | Herkes | 200 |
+| POST | `/events` | Bearer token | 201 |
+| PATCH | `/events/:id` | Bearer token + sahibi | 200 |
+| DELETE | `/events/:id` | Bearer token + sahibi | 204, boş gövde |
 
-`GET /health`, `status: "ok"`, ISO biçiminde güncel `time` ve `student: "2416501044"` döndürür.
+`/health` yanıtında `status: "ok"`, ISO `time` ve `student: "2416501044"` bulunur.
 
-`GET /events` bir dizi döndürür. `/events?category=At%C3%B6lye` kategoriyi birebir filtreler; eşleşme yoksa 200 ile boş dizi gelir. Detay adresindeki `:id` yerine listeden alınan `_id` yazılır. Eski `event-2` kimliği artık geçerli değildir. Hem biçimi geçersiz kimlikler hem de veritabanında bulunmayan geçerli kimlikler 404 döndürür.
+Liste tarihe göre artan sıralanır. `search` yalnızca başlıkta harf duyarsız ve regex karakterlerini normal metin kabul ederek arar; `category` birebir eşleşir. İkisi birlikte kullanılabilir; dizi/tekrarlı sorgu değerleri 400 alır. Eşleşme yoksa 200 ve boş dizi döner.
 
-`/events?search=at%C3%B6lye` yalnızca başlıkta, büyük/küçük harf duyarsız arar. Regex özel karakterleri normal metin olarak değerlendirilir. `search` ve `category` birlikte verilirse her iki koşul uygulanır. Tekrarlanan/dizi biçimindeki sorgu değerleri 400 döndürür.
+`/events/upcoming` bugünün UTC başlangıcını dahil eder; tarih ve `time` artan sıralanır. `time` için `HH:mm` kullanın. Bu rota `/:id` rotasından önce tanımlıdır.
 
-`/events/upcoming`, bugünün UTC başlangıcından itibaren etkinlikleri getirir. Aynı gün içindeki sonuçlar `time` alanına göre artan sıralanır; saatleri `HH:mm` biçiminde gönderin. Route, `/:id` adresinden önce tanımlıdır.
-
-### Model kuralları
+### Model ve oluşturma
 
 | Alan | Kural |
 |---|---|
 | `title` | Zorunlu; trim; 3–100 karakter |
-| `category` | Zorunlu; Seminer, Atölye, Söyleşi veya Yarışma |
+| `category` | Zorunlu; Seminer, Atölye, Söyleşi, Yarışma |
 | `date` | Zorunlu; API'de GG-AA-YYYY, MongoDB'de Date |
 | `capacity` | Sayı; en az 0; varsayılan 0 |
 | `time` | Metin; varsayılan boş metin |
-| `location` | Metin; trim; varsayılan boş metin |
-| `description` | Metin; trim; en fazla 500 karakter; varsayılan boş metin |
+| `location` | Trim; varsayılan boş metin |
+| `description` | Trim; en fazla 500 karakter; varsayılan boş metin |
+| `owner` | Zorunlu User ObjectId; sunucu token'dan belirler |
 
-MongoDB `_id` üretir; Mongoose `createdAt` ve `updatedAt` alanlarını otomatik tutar. Yanıtta sürüm alanı `__v` de bulunabilir. API'de `image` alanı yoktur. Tarihler UTC gece yarısı olarak saklanır; JSON yanıtında `20-12-2026` gibi görünür. `2026-12-20` veya `31-02-2026` gibi biçimi/takvim değeri yanlış tarihler 400 döndürür. Zaman damgaları ISO biçiminde kalır.
-
-### Yeni etkinlik
-
-`POST /events` için `Content-Type: application/json` ve örnek gövde:
+Token ile `POST /events` gövdesi:
 
 ```json
 {
   "title": "Kampüs İçin Mini API Atölyesi",
   "category": "Atölye",
-  "date": "08-12-2026",
+  "date": "20-12-2026",
   "time": "13:00",
   "location": "Yazılım Kulübü Odası",
   "description": "Birlikte küçük bir etkinlik API'si hazırlayacağız.",
@@ -129,104 +142,61 @@ MongoDB `_id` üretir; Mongoose `createdAt` ve `updatedAt` alanlarını otomatik
 }
 ```
 
-Başarılı istek 201 ile kaydedilen nesneyi döndürür. İstemciden gelen `_id` veya zaman damgaları kullanılmaz. Eksik zorunlu alan, yanlış kategori, kısa başlık ve negatif kapasite gibi schema hataları 400 döndürür.
+201 ile kayıt döner. Body'deki `owner`, `_id` ve zaman damgaları kullanılmaz. `owner` kullanıcı kimliği olarak döner, populate edilmez. `_id`, `createdAt`, `updatedAt` otomatik üretilir. `2026-12-20`, `31-02-2026` gibi tarihler 400 alır. Tarihler UTC gece yarısı saklanır; zaman damgaları ISO biçiminde kalır.
 
 ### Güncelleme ve silme
 
-`PATCH /events/<_id>` için örnek gövde:
+`PATCH /events/<_id>` örneği: `{ "capacity": 55, "date": "25-12-2026" }`.
 
-```json
-{
-  "capacity": 55,
-  "date": "25-12-2026"
-}
-```
+Önce token, sonra etkinliğin varlığı, ardından sahiplik kontrol edilir. Giriş yapmış kullanıcı için olmayan/geçersiz kimlik → 404; başkasının etkinliği → 403. Sahibi için gönderilmeyen alanlar korunur; schema doğrulaması ve trim çalışır.
 
-Yanıt 200 ile güncel kayıttır. Gönderilmeyen alanlar korunur; schema doğrulaması ve trim güncellemelerde de çalışır. Boş gövde `Body is empty` ile 400 döndürür. `_id`, `createdAt`, `updatedAt`, `__v` alanları değiştirilemez; bu alanları göndermek 400 döndürür. Bilinmeyen alanlar ve `$set`, `$unset` gibi istemci operatörleri de 400 ile reddedilir.
+Boş PATCH gövdesi → 400 `Body is empty`. `_id`, `createdAt`, `updatedAt`, `__v`, `owner` değiştirilemez; bilinmeyen alanlar ve `$set`/`$unset` gibi istemci operatörleri de 400 alır.
 
-`DELETE /events/<_id>` başarılıysa 204 döndürür; yanıt JSON değildir ve gövdesi boştur. Aynı kimliği tekrar silmek veya silinen kaydı GET/PATCH ile istemek 404 döndürür.
+DELETE başarılıysa 204 ve tamamen boş gövde döner. Geçerli token ile tekrar silme veya silinen kaydı GET ile isteme → 404. Token'sız POST/PATCH/DELETE → 401.
 
-### Hatalar
+Bozuk JSON → 400; bilinmeyen rota → 404; beklenmeyen hata → 500 `Server error`. Gizli bağlantı bilgileri istemciye gönderilmez.
 
-Yanıt yapısı `error.message` biçimindedir. `/events/yok` için:
-
-```json
-{
-  "error": {
-    "message": "Event not found"
-  }
-}
-```
-
-Schema doğrulama ve tarih dönüştürme hataları 400 ve hata mesajıyla; bozuk JSON 400 ile; bilinmeyen adresler 404 ve `Route not found` ile yanıtlanır. Beklenmeyen hatalar 500 ve `Server error` döndürür; bağlantı bilgileri istemciye gönderilmez.
-
-## Postman ile test
-
-1. Ayrı bir geliştirme/test veritabanında `npm run seed` komutunu iki kez çalıştırın.
-2. `npm run dev` ile sunucuyu başlatın.
-3. Postman'e `requests/kampus-api.json` dosyasını aktarın.
-4. Collection Runner ile 18 isteği sırasıyla çalıştırın. Hedef: 45 test, 0 hata.
-
-| # | İstek | Beklenen |
-|---|---|---|
-| 1 | GET `/health` | 200, durum + zaman + öğrenci numarası |
-| 2 | GET `/events` | 200, altı kayıt ve zaman damgaları |
-| 3 | GET `/events/{{eventId}}` | 200, listeden alınan `_id` |
-| 4 | GET `/events/yok` | 404, error.message |
-| 5 | POST `/events` | 201, yeni `_id` ve zaman damgaları |
-| 6 | POST `/events` (yalnızca title) | 400, doğrulama mesajı |
-| 7 | POST yanlış tarih biçimi | 400 |
-| 8 | PATCH kapasite | 200, diğer alanlar korunur |
-| 9 | PATCH tarih | 200, GG-AA-YYYY |
-| 10 | PATCH boş gövde | 400 |
-| 11 | PATCH yanlış kategori | 400 |
-| 12 | PATCH `_id` | 400 |
-| 13 | PATCH olmayan kimlik | 404 |
-| 14 | GET başlık araması | 200, eşleşen başlıklar |
-| 15 | GET arama + kategori | 200, iki koşul birlikte |
-| 16 | GET `/events/upcoming` | 200, geçmiş tarihler hariç |
-| 17 | DELETE yeni kayıt | 204, boş gövde |
-| 18 | DELETE aynı kayıt | 404 |
-
-Liste isteği `eventId`, oluşturma isteği `newId` koleksiyon değişkenini kaydeder. PATCH ve DELETE yeni test kaydıyla çalışır; seed kayıtları değişmez. Başarılı tam çalıştırma sonunda yine altı kayıt kalır; koleksiyon seed'i tekrar çalıştırmadan yeniden denenebilir. Yarım kalan bir çalıştırma test kaydı bırakabilir.
-
-## Newman
-
-Newman'i bir kez kurun:
-
-```bash
-npm install -g newman
-```
-
-Backend açıkken resmî koleksiyonu çalıştırın:
-
-```bash
-newman run https://webdersi.vercel.app/test.json
-```
-
-Yerel koleksiyonu çalıştırıp gerçek sonucu kaydetmek için:
-
-```bash
-newman run requests/kampus-api.json -r cli,json --reporter-json-export requests/run-results.json
-```
-
-Postman Runner'ın Export Results seçeneği de kullanılabilir. Repodaki `requests/run-results.json`, ayrı geçici MongoDB üzerinde resmî koleksiyondan alınmış Newman sonucudur; Atlas verilerine karşı çalıştırılmamıştır. Kontrol sırasında hocanın güncel koleksiyonu esas alınır.
-
-Veritabanı gerektirmeyen tarih/model testleri:
+## Testler
 
 ```bash
 npm test
 ```
 
-Ek olarak yanlış kategori, kısa başlık, negatif kapasite ve biçimi doğru ama mevcut olmayan bir `_id` deneyin. Hatalı istekten sonra `/health` hâlâ 200 dönmelidir.
+21 test; geçici `mongodb-memory-server` kullanır, Atlas'a ve `.env` dosyasına dokunmaz. İlk çalıştırmada MongoDB test ikilisi indirilebileceği için internet gerekir. Auth, bcrypt, token çeşitleri, sahiplik, seed tekrarı ve Sprint 9 GET/tarih regresyonlarını kapsar.
 
-### Kalıcılık testi
+Yalnızca veritabanı gerektirmeyen tarih/model testleri: `npm run test:unit`.
 
-1. Başarılı POST yanıtındaki `_id` değerini not alın.
-2. Sunucuyu Ctrl+C ile durdurup yeniden başlatın; bu arada seed çalıştırmayın.
-3. `/events` listesinde yedi kayıt olduğunu ve `/events/<kaydedilen_id>` isteğinin 200 döndüğünü doğrulayın.
-4. Atlas'ta **Browse Collections → kampus → events** altında kaydı kontrol edin.
+### Postman / Newman
 
-## Teslim
+`requests/kampus-api.json`, PDF'ye göre hazırlanmış **yerel Sprint 10 koleksiyonudur**, resmî koleksiyon değildir. Backend açıkken, global kurulum veya sudo gerekmeden:
 
-Frontend ve Vercel ayarları korunur; backend bu sprintte canlıya alınmaz. Git geçmişinde gerçek Atlas adresi/şifresi, takip edilen `.env` veya `node_modules/` bulunmamalıdır. Değişiklikleri aşamalı commit'lerle GitHub'a gönderin. Sprint 9'da ders sitesine ayrıca teslim yoktur; bilgisayarınızı getirin ve derste backend açıkken resmî Newman koleksiyonunu çalıştırın. GitHub'a gönderilen kod ile çalışan kod aynı olmalıdır.
+```bash
+npx --yes newman run requests/kampus-api.json
+```
+
+Beklenen: **37 istek, 128 assertion, 0 hata**. Postman'de dosyayı içe aktarıp Run collection ile sırayla çalıştırabilirsiniz. Farklı port için Newman'e `--env-var baseUrl=http://localhost:3001` ekleyin.
+
+Her çalıştırmada rastgele email/parolalı A ve B test kullanıcıları kaydedilir; token'lar collection değişkenlerine otomatik alınır. B'nin PATCH/DELETE isteği 403, A'nınki 200/204 alır. Test etkinliği sonunda silinir, **iki test kullanıcısı veritabanında kalır**. Koleksiyonu yalnızca test veritabanında çalıştırın; seed kullanıcıları da sileceği için temizlikte dikkat edin.
+
+`requests/sprint-10-run-results.json`, temiz geçici kopyada `npm ci --ignore-scripts` → seed → dev akışı üzerinden alınan gerçek Newman çalışmasının özetidir. Token, başlık, parola ve runtime değişkenleri özellikle dahil edilmemiştir; tam Newman export'u değildir. `requests/run-results.json`, önceki Sprint 9 sonucu olarak korunmuştur.
+
+Önceki `https://webdersi.vercel.app/test.json` adresi son kontrolde Sprint 9 koleksiyonunu sunuyordu. Sprint 10 resmî koleksiyonu yayımlandığında onu ayrıca çalıştırın. Eski koleksiyonun token'sız yazma testlerinin Sprint 10'da geçmesi beklenmez.
+
+Postman koleksiyonu veya tam Newman sonuçlarını paylaşırken kayıt parolalarını ve token'ları temizleyin. Özellikle mevcut collection değişkenlerini dolu olarak export edip Git'e eklemeyin.
+
+### Elle kontrol
+
+1. A ve B kullanıcısını kaydedip ayrı token'larını alın.
+2. A ile etkinlik oluşturun; body'ye B'nin owner kimliğini koysanız da sonuç A olmalı.
+3. B ile PATCH ve DELETE → 403.
+4. A ile PATCH → 200, DELETE → 204.
+5. `/auth/me` için bozuk veya Bearer'sız token → 401.
+6. Kendi oluşturduğunuz ayrı kaydı silmeden sunucuyu yeniden başlatın; GET ile kaydın ve owner'ın korunduğunu doğrulayın.
+
+## Dosyalar ve teslim
+
+Yeni auth dosyaları: `src/models/user-model.js`, `src/controllers/auth-controller.js`, `src/middleware/auth.js`, `src/routes/auth-routes.js`. Mevcut Event, route, controller ve seed yapısı korunmuştur.
+
+PDF'nin ön koşulları: temiz kurulumda install → seed → dev, doğru öğrenci numarası, çalışan Sprint 9 GET'leri, repoda ve geçmişte secret bulunmaması. `.env`, gerçek Atlas adresi ve JWT_SECRET Git'e girmez; secret'lar yalnızca ortam değişkenlerinden okunur. Açığa çıkan Atlas parolasını/JWT secret'ı değiştirin; geçmişi temizlemek ayrıca değerlendirilmelidir.
+
+Push öncesinde testleri çalıştırın ve GitHub'a gönderilen kodun çalışan kodla aynı olduğundan emin olun. Frontend bu sprintte API'ye bağlanmaz; parola sıfırlama, refresh token ve roller kapsam dışıdır.

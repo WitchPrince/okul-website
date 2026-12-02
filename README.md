@@ -1,4 +1,4 @@
-# Kampüs Etkinlikleri — Sprint 9
+# Kampüs Etkinlikleri — Sprint 10
 
 **Öğrenci:** Işıkhan IŞIK  
 **Öğrenci numarası:** 2416501044  
@@ -8,7 +8,7 @@
 
 Kampüs etkinliklerini listeleyen, arayan, detaylarını gösteren ve yönetim panelinden ekleme/güncelleme/silme işlemlerini yapan React + TypeScript tek sayfalı uygulaması.
 
-Sprint 7'de mevcut frontend korunarak yanına Node.js + Express ile ayrı bir `backend/` uygulaması eklendi. Sprint 8'de backend verileri MongoDB ve Mongoose ile kalıcı hale getirildi. Sprint 9'da PATCH, DELETE, başlık araması ve yaklaşan etkinlikler eklendi. API tarihleri `GG-AA-YYYY` biçiminde alıp döndürür; MongoDB'de gerçek Date saklanır. Frontend henüz API'ye bağlı değildir; kendi Context verisini kullanmaya devam eder.
+Sprint 7'de mevcut frontend korunarak yanına Node.js + Express ile ayrı bir `backend/` uygulaması eklendi. Sprint 8'de backend verileri MongoDB ve Mongoose ile kalıcı hale getirildi. Sprint 9'da PATCH, DELETE, başlık araması ve yaklaşan etkinlikler eklendi. Sprint 10'da bcrypt ile kayıt, JWT ile giriş ve etkinlik sahipliği eklendi. API tarihleri `GG-AA-YYYY` biçiminde alıp döndürür; MongoDB'de gerçek Date saklanır. Frontend henüz API'ye bağlı değildir; kendi Context verisini kullanmaya devam eder.
 
 ## Kurulum ve çalıştırma
 
@@ -37,17 +37,30 @@ Repo kökünden ayrı bir terminalde:
 cd backend
 npm install
 cp .env.example .env
+```
+
+`.env` içindeki `MONGODB_URI` değerini ayarlayın; `JWT_SECRET` için rastgele bir değer üretip aynı dosyaya ekleyin:
+
+```bash
+node --input-type=module -e 'import { randomBytes } from "node:crypto"; console.log(randomBytes(48).toString("hex"))'
+```
+
+Ardından yalnızca sıfırlanabilir geliştirme/test veritabanında:
+
+```bash
 npm run seed
 npm run dev
 ```
 
-Node.js 22 veya üstü kullanılmalıdır. Komutlardan önce MongoDB hazır olmalı ve `backend/.env` içindeki `MONGODB_URI` ayarlanmalıdır. `.env` zaten varsa üzerine kopyalamayın; mevcut dosyaya değişkeni ekleyin. `npm run seed` bağlı veritabanındaki tüm etkinlikleri silip altı örnek kayıt ekler; yalnızca geliştirme/test veritabanında kullanın. API `http://localhost:3000` adresinde çalışır. `/health` sunucu durumunu, zamanı ve öğrenci numarasını döndürür. Frontend ve Vercel ayarları değişmedi; backend bu sprintte yalnızca yerelde çalıştırılır.
+Node.js 22 veya üstü kullanılmalıdır. `.env` zaten varsa üzerine kopyalamayın. `JWT_SECRET` boşsa sunucu başlamaz; `JWT_EXPIRES_IN=1h` token süresini ayarlar. **`npm run seed` tüm etkinlikleri ve kullanıcıları siler**, hash parolalı bir seed kullanıcısı ve ona ait altı etkinlik ekler. API `http://localhost:3000` adresinde çalışır. `/health` sunucu durumunu, zamanı ve öğrenci numarasını döndürür. Frontend ve Vercel ayarları değişmedi; backend bu sprintte yalnızca yerelde çalıştırılır.
 
 Tarayıcıda `http://localhost:3000/health` ve `http://localhost:3000/events` adresleri kontrol edilebilir. Backend'de ana sayfa tanımlı değildir; `http://localhost:3000/` adresinin JSON 404 yanıtı vermesi normaldir.
 
-API sözleşmesi, ortam ayarları ve test adımları: [backend/README.md](backend/README.md). 18 istek ve 45 test içeren Postman koleksiyonu: [backend/requests/kampus-api.json](backend/requests/kampus-api.json). Newman sonucu: [backend/requests/run-results.json](backend/requests/run-results.json).
+API sözleşmesi, ortam ayarları ve test adımları: [backend/README.md](backend/README.md). Yerel Sprint 10 Postman koleksiyonu: [backend/requests/kampus-api.json](backend/requests/kampus-api.json) (37 istek, 128 assertion). Gerçek Newman sonuç özeti: [backend/requests/sprint-10-run-results.json](backend/requests/sprint-10-run-results.json). `backend/` içinde `npm test` 21 testi, `npx --yes newman run requests/kampus-api.json` yerel koleksiyonu çalıştırır.
 
 Sprint 8'den kalan tarih metinleri model değişince otomatik dönüştürülmez. Örnek verileri yenilemek için seed kullanılabilir; mevcut kayıtları korumak istiyorsanız önce yedekleyin ve veri dönüşümünü ayrıca planlayın.
+
+Sprint 9 kayıtlarına da otomatik `owner` atanmaz. Sahipsiz kayıtları korumak için ayrıca sahiplik dönüşümü gerekir. GET rotaları açıktır; POST token, PATCH/DELETE token ve sahiplik ister. Auth endpoint'leri: `/auth/register`, `/auth/login`, `/auth/me`.
 
 ## Frontend route listesi (10 adres)
 
@@ -96,13 +109,19 @@ backend/
     seed.js
     config/database.js
     models/event-model.js
+    models/user-model.js
     routes/event-routes.js
+    routes/auth-routes.js
     controllers/event-controller.js
+    controllers/auth-controller.js
+    middleware/auth.js
     data/seed-events.js
     utils/date.js
   requests/kampus-api.json
   requests/run-results.json
+  requests/sprint-10-run-results.json
   test/date.test.js
+  test/auth.test.js
   .env.example
   .gitignore
   package.json
@@ -152,22 +171,27 @@ Frontend verisi kalıcı bir sunucuya veya veritabanına yazılmaz; sayfa yenile
 12. CSS bozulması olmamalı.
 13. Etkinlik ekleme, giriş, kayıt ve şifremi unuttum formları doğrulanmalı.
 
-## Sprint 9 teslim kontrolü
+## Sprint 10 teslim kontrolü
 
 - Backend ayrı `backend/` klasöründe; route, controller ve veri dosyaları ayrıldı.
-- PORT ve MONGODB_URI ortam değişkenlerinden okunuyor ve `.env.example` mevcut.
+- PORT, MONGODB_URI, JWT_SECRET ve JWT_EXPIRES_IN ortam değişkenlerinden okunuyor; `.env.example` mevcut.
 - `.env` ve `node_modules/` Git dışında tutulmalı.
 - `/health` yanıtında öğrenci numarası `2416501044`.
 - Seed verisinde özgün başlık, yer ve açıklamaları olan altı etkinlik var; MongoDB `_id` kimliklerini üretir.
 - GET liste ve detay istekleri 200, bulunamayan etkinlik 404 döndürüyor.
-- POST başarılıysa 201, zorunlu alan eksikse 400 döndürüyor.
+- Register 201, tekrar email 409, eksik alan/kısa parola 400 döndürüyor; parolalar bcrypt hash olarak saklanıyor.
+- Login `{ token, user }` döndürüyor; yanlış parola ve olmayan email aynı mesajla 401 alıyor.
+- `/auth/me` geçerli token ile 200; eksik, bozuk, Bearer'sız, süresi dolmuş veya farklı imzalı token ile 401 döndürüyor.
+- POST/PATCH/DELETE token istiyor; owner body'den değil token'dan geliyor.
+- Başkasının etkinliğini PATCH/DELETE yapmak 403; sahibinin işlemleri 200/204.
 - PATCH yalnızca gönderilen düzenlenebilir alanları değiştirir; boş gövde, korunan alan ve hatalı veri 400 döndürür.
 - DELETE başarılıysa gövdesiz 204, tekrar silmede 404 döndürür.
 - `search` başlıkta harf duyarsız arar; kategoriyle birlikte kullanılabilir.
 - `/events/upcoming` bugün ve sonrasını UTC'ye göre filtreler; tarih ve saate göre sıralar.
-- REST sözleşmesi backend README'sinde, 18 istek ve 45 test Postman koleksiyonunda bulunuyor.
-- Seed iki kez çalıştırıldığında da altı kayıt kalmalı; POST kaydı sunucu yeniden başlatıldığında korunmalı.
-- Git geçmişinde gerçek Atlas bağlantı adresi veya şifre bulunmamalı.
-- Teslimden önce değişiklikler aşamalı commit'lerle GitHub'a gönderilmeli. Sprint 9'da ders sitesine ayrıca teslim yok; derste backend açıkken resmî Newman koleksiyonuyla kontrol yapılır.
+- REST sözleşmesi backend README'sinde; yerel Sprint 10 koleksiyonu ve güvenli test sonuç özeti mevcut.
+- Seed iki kez çalıştırıldığında bir seed kullanıcısı ve altı etkinlik kalmalı; POST kaydı sunucu yeniden başlatıldığında korunmalı.
+- Temiz kopyada ortam ayarlarından sonra install → seed → dev çalışmalı.
+- Git geçmişinde gerçek Atlas bağlantı adresi, parola veya JWT secret bulunmamalı; kodda yedek secret olmamalı.
+- Push öncesinde testler çalıştırılmalı ve gönderilen kod çalışan kodla aynı olmalı. Resmî Sprint 10 koleksiyonu yayımlandığında ayrıca doğrulanmalı.
 
-> Not: Frontend React state, backend ise MongoDB kullanır. Henüz frontend–API bağlantısı yoktur; kimlik doğrulama ve e-posta işlemleri demo olarak kalır.
+> Not: Frontend React state, backend ise MongoDB kullanır. Backend gerçek kayıt/giriş ve sahiplik kontrolü yapar; frontend formları API'ye bağlı olmadığı için demo olarak kalır. E-posta gönderimi uygulanmamıştır.

@@ -3,7 +3,7 @@ import { Event } from "../models/event-model.js";
 import { todayStart } from "../utils/date.js";
 
 const editableFields = ["title", "category", "capacity", "date", "time", "location", "description"];
-const protectedFields = ["_id", "createdAt", "updatedAt", "__v"];
+const protectedFields = ["_id", "createdAt", "updatedAt", "__v", "owner"];
 
 function notFound(res) {
   return res.status(404).json({ error: { message: "Event not found" } });
@@ -51,6 +51,7 @@ export async function createEvent(req, res, next) {
     const { title, category, capacity, date, time, location, description } = body;
     const event = await Event.create({
       title, category, capacity, date, time, location, description,
+      owner: req.user.id,
     });
     res.status(201).json(event);
   } catch (err) {
@@ -73,6 +74,11 @@ export async function getUpcomingEvents(req, res, next) {
 export async function updateEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
+    const existing = await Event.findById(req.params.id);
+    if (!existing) return notFound(res);
+    if (existing.owner?.toString() !== req.user.id) {
+      return res.status(403).json({ error: { message: "Forbidden" } });
+    }
 
     const body = req.body ?? {};
     if (typeof body !== "object" || Array.isArray(body)) {
@@ -108,8 +114,12 @@ export async function updateEvent(req, res, next) {
 export async function deleteEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-    const event = await Event.findByIdAndDelete(req.params.id);
+    const event = await Event.findById(req.params.id);
     if (!event) return notFound(res);
+    if (event.owner?.toString() !== req.user.id) {
+      return res.status(403).json({ error: { message: "Forbidden" } });
+    }
+    await event.deleteOne();
     res.status(204).end();
   } catch (err) {
     next(err);

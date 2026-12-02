@@ -3,6 +3,7 @@ import { parseDate, formatDate } from "../utils/date.js";
 
 const eventSchema = new mongoose.Schema(
   {
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     title: {
       type: String,
       required: true,

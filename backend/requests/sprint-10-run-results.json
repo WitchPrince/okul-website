@@ -1,0 +1,791 @@
+{
+  "collection": "Kampüs API · Sprint 10 (yerel)",
+  "source": "Local Sprint 10 collection based on sprint-10.pdf; not an official collection",
+  "generatedAt": "2026-12-02T06:37:43.430Z",
+  "environment": "Clean temporary copy, npm ci --ignore-scripts, seed, npm run dev, isolated MongoDB",
+  "format": "Newman summary; request bodies, headers, tokens and runtime variables intentionally omitted",
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 37,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 111,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 37,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 37,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 37,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 128,
+      "pending": 0,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 74,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 37,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "failures": [],
+  "executions": [
+    {
+      "name": "Auth 01 Kayıt A",
+      "status": 201,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 201",
+          "passed": true
+        },
+        {
+          "assertion": "kullanıcı sözleşmesi",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 02 Aynı email",
+      "status": 409,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 409",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 03 Eksik kayıt alanları",
+      "status": 400,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 04 Kısa parola",
+      "status": 400,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 05 Yanlış parola",
+      "status": 401,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 06 Olmayan email",
+      "status": 401,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 401",
+          "passed": true
+        },
+        {
+          "assertion": "aynı hata mesajı",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 07 Giriş A",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "token ve user sözleşmesi",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 08 Kayıt B",
+      "status": 201,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 09 Giriş B",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 10 Ben kimim",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "A kullanıcısı",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 11 Tokensız me",
+      "status": 401,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 12 Bozuk token",
+      "status": 401,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 13 Bearersız token",
+      "status": 401,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Auth 14 Tokensız POST",
+      "status": 401,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "01 Health",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "status ok",
+          "passed": true
+        },
+        {
+          "assertion": "öğrenci numarası doğru",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "02 Etkinlik listesi",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "en az 6 kayıt",
+          "passed": true
+        },
+        {
+          "assertion": "tarihler GG-AA-YYYY",
+          "passed": true
+        },
+        {
+          "assertion": "_id ve createdAt var",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "03 Tek etkinlik",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "doğru kayıt",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "04 Olmayan etkinlik (404)",
+      "status": 404,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 404",
+          "passed": true
+        },
+        {
+          "assertion": "hata mesajı var",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "05 Etkinlik oluştur (201)",
+      "status": 201,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 201",
+          "passed": true
+        },
+        {
+          "assertion": "_id döndü",
+          "passed": true
+        },
+        {
+          "assertion": "tarih 20-12-2026",
+          "passed": true
+        },
+        {
+          "assertion": "owner body değil token üzerinden A",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Sahiplik 01 B PATCH",
+      "status": 403,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Sahiplik 02 B DELETE",
+      "status": 403,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Sahiplik 03 owner değişmez",
+      "status": 400,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Sahiplik 04 Tokensız PATCH",
+      "status": 401,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Sahiplik 05 Tokensız DELETE",
+      "status": 401,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "06 Eksik veri (400)",
+      "status": 400,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 400",
+          "passed": true
+        },
+        {
+          "assertion": "hata mesajı var",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "07 Yanlış tarih biçimi (400)",
+      "status": 400,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 400",
+          "passed": true
+        },
+        {
+          "assertion": "hata mesajı var",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "08 Güncelle (200)",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "capacity 55",
+          "passed": true
+        },
+        {
+          "assertion": "diğer alanlar değişmedi",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "09 Tarih güncelle (200)",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "tarih 25-12-2026",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "10 Boş body (400)",
+      "status": 400,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 400",
+          "passed": true
+        },
+        {
+          "assertion": "hata mesajı var",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "11 Geçersiz kategori (400)",
+      "status": 400,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 400",
+          "passed": true
+        },
+        {
+          "assertion": "hata mesajı var",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "12 _id değiştirme (400)",
+      "status": 400,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 400",
+          "passed": true
+        },
+        {
+          "assertion": "hata mesajı var",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "13 Olmayan id güncelle (404)",
+      "status": 404,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 404",
+          "passed": true
+        },
+        {
+          "assertion": "hata mesajı var",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "14 Arama",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "en az 1 sonuç",
+          "passed": true
+        },
+        {
+          "assertion": "hepsinin başlığında atölye",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "15 Arama + kategori",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "hepsi Atölye kategorisinde",
+          "passed": true
+        },
+        {
+          "assertion": "hepsinin başlığında atölye",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "16 Yaklaşan etkinlikler",
+      "status": 200,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 200",
+          "passed": true
+        },
+        {
+          "assertion": "geçmiş tarihli yok",
+          "passed": true
+        },
+        {
+          "assertion": "en yakın önce",
+          "passed": true
+        },
+        {
+          "assertion": "seed'deki geçmiş etkinlikler elendi",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "17 Sil (204)",
+      "status": 204,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "status 204",
+          "passed": true
+        },
+        {
+          "assertion": "gövde boş",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "18 Tekrar sil (404)",
+      "status": 404,
+      "assertions": [
+        {
+          "assertion": "passwordHash yanıtta yok",
+          "passed": true
+        },
+        {
+          "assertion": "error.message sözleşmesi",
+          "passed": true
+        },
+        {
+          "assertion": "status 404",
+          "passed": true
+        },
+        {
+          "assertion": "hata mesajı var",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

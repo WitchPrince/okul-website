@@ -383,7 +383,6 @@ footer {
   margin-top: var(--bosluk-l);
 }
 
-/* Sprint 6: yönlendirme, yönetim ve kontrollü formlar */
 .site-baslik { display: flex; flex-direction: column; gap: 1rem; }
 .site-baslik-content p { margin: 0; }
 .menu a { padding: .35rem .55rem; border-radius: 5px; }

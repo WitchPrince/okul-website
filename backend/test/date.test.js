@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import mongoose from "mongoose";
 import { formatDate, parseDate, todayStart } from "../src/utils/date.js";
 import { Event } from "../src/models/event-model.js";
 
@@ -31,7 +32,7 @@ test("bugünün başlangıcı UTC gece yarısıdır", () => {
 });
 
 test("model Date saklar, JSON gün-ay-yıl sunar", async () => {
-  const event = new Event({ title: "Tarih Denemesi", category: "Atölye", date: "20-12-2026" });
+  const event = new Event({ title: "Tarih Denemesi", category: "Atölye", date: "20-12-2026", owner: new mongoose.Types.ObjectId() });
   await event.validate();
   assert.ok(event.get("date", null, { getters: false }) instanceof Date);
   assert.equal(event.toJSON().date, "20-12-2026");
@@ -40,7 +41,7 @@ test("model Date saklar, JSON gün-ay-yıl sunar", async () => {
 
 test("model geçersiz tarih ve eksik tarihi kabul etmez", async () => {
   for (const date of ["31-02-2026", "2026-12-20", undefined, null]) {
-    const event = new Event({ title: "Tarih Denemesi", category: "Atölye", date });
+    const event = new Event({ title: "Tarih Denemesi", category: "Atölye", date, owner: new mongoose.Types.ObjectId() });
     await assert.rejects(event.validate(), { name: "ValidationError" });
   }
 });
