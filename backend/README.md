@@ -1,9 +1,9 @@
-# Kampüs Etkinlikleri API — Sprint 10
+# Kampüs Etkinlikleri API — Sprint 11
 
 **Öğrenci:** Işıkhan IŞIK  
 **Öğrenci numarası:** 2416501044
 
-Node.js + Express API'si MongoDB/Mongoose, bcryptjs ve JWT kullanır. Okuma herkese açıktır; etkinlik oluşturmak giriş, güncellemek ve silmek sahiplik gerektirir. Frontend ve Vercel ayarları değişmedi; frontend henüz bu API'ye bağlı değildir.
+Node.js + Express API'si MongoDB/Mongoose, bcryptjs ve JWT kullanır. Okuma herkese açıktır; etkinlik oluşturmak giriş, güncellemek ve silmek sahiplik gerektirir. Sprint 11'de React frontend Axios ile bu API'ye bağlanmıştır. Endpoint sözleşmeleri korunmuştur.
 
 ## Kurulum
 
@@ -28,9 +28,12 @@ PORT=3000
 MONGODB_URI=mongodb://127.0.0.1:27017/kampus
 JWT_SECRET=
 JWT_EXPIRES_IN=1h
+CORS_ORIGIN=http://localhost:5173
 ```
 
 Örnekte secret bilerek boştur; kendi rastgele değerinizi yazmadan sunucu başlamaz. Kodda yedek secret yoktur. `JWT_EXPIRES_IN` verilmezse token ömrü `1h`, `PORT` verilmezse port 3000 olur. Ortam değişkenleri dışarıdan da verilebilir.
+
+`CORS_ORIGIN` tarayıcıdan izin verilen tek frontend adresidir; ayar yoksa CORS izni verilmez. Sonunda `/` olmamalı; protokol, host ve port frontend ile eşleşmelidir. `localhost` ve `127.0.0.1` aynı origin değildir. Ortam ayarını değiştirdikten sonra backend'i yeniden başlatın. CORS kimlik doğrulama değildir; terminal/Postman erişimini engellemez.
 
 Yalnızca sıfırlanabilir geliştirme/test veritabanında:
 
@@ -199,4 +202,6 @@ Yeni auth dosyaları: `src/models/user-model.js`, `src/controllers/auth-controll
 
 PDF'nin ön koşulları: temiz kurulumda install → seed → dev, doğru öğrenci numarası, çalışan Sprint 9 GET'leri, repoda ve geçmişte secret bulunmaması. `.env`, gerçek Atlas adresi ve JWT_SECRET Git'e girmez; secret'lar yalnızca ortam değişkenlerinden okunur. Açığa çıkan Atlas parolasını/JWT secret'ı değiştirin; geçmişi temizlemek ayrıca değerlendirilmelidir.
 
-Push öncesinde testleri çalıştırın ve GitHub'a gönderilen kodun çalışan kodla aynı olduğundan emin olun. Frontend bu sprintte API'ye bağlanmaz; parola sıfırlama, refresh token ve roller kapsam dışıdır.
+Sprint 11 tarayıcı testleri için `frontend/` içinde `npm run test:e2e` kullanılır; geçici MongoDB'de seed ve iki test sunucusu otomatik açılır. Frontend'in tarayıcı trafiği tek Axios istemcisinden geçer; mevcut backend entegrasyon testleri frontend uygulama kodu değildir.
+
+Push öncesinde testleri çalıştırın ve GitHub'a gönderilen kodun çalışan kodla aynı olduğundan emin olun. PDF'ye göre GitHub'a push yeterlidir; canlı backend yayını, parola sıfırlama, refresh token ve roller kapsam dışıdır.

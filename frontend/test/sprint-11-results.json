@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-09T06:35:15.451Z",
+  "environment": "Chromium + Vite + Express + isolated MongoDB; seed ran against temporary database",
+  "stats": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "name": "ana sayfa upcoming, liste ve doğrudan detay gerçek API'den gelir",
+      "passed": true
+    },
+    {
+      "name": "arama ve kategori API parametreleridir; boş sonuç mesajı gösterilir",
+      "passed": true
+    },
+    {
+      "name": "yükleniyor, boş liste ve sunucuya erişilemedi durumları görünür",
+      "passed": true
+    },
+    {
+      "name": "misafir yönetim, ekleme ve düzenleme sayfalarında girişe yönlendirilir",
+      "passed": true
+    },
+    {
+      "name": "kayıt çakışması ve yanlış giriş mesajı; oturum yenileme ve çıkış",
+      "passed": true
+    },
+    {
+      "name": "oluşturma çift gönderilmez; tarih ve owner doğru; güncelleme ve silme F5 istemez",
+      "passed": true
+    },
+    {
+      "name": "başka kullanıcı düğmeleri görmez, elle düzenleyemez; backend de 403 verir",
+      "passed": true
+    },
+    {
+      "name": "geçersiz token temizlenir; oturum kontrolünde ağ hatası token'ı silmez",
+      "passed": true
+    },
+    {
+      "name": "CORS sadece tanımlanan origin'e izin verir; health kimliği korunur",
+      "passed": true
+    },
+    {
+      "name": "400 ve 401 form verisini silmez; gönderme düğmesi yeniden açılır",
+      "passed": true
+    },
+    {
+      "name": "yavaş eski arama yanıtı yeni arama sonucunu ezmez",
+      "passed": true
+    },
+    {
+      "name": "mobil görünüm taşmaz ve kullanıcı menüsü çalışır",
+      "passed": true
+    }
+  ]
+}

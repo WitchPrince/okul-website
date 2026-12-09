@@ -24,7 +24,7 @@ export default function EventFilter({
           type="search"
           value={searchText}
           onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Etkinlik adı veya açıklama"
+          placeholder="Etkinlik adı"
         />
       </div>
       <div>
